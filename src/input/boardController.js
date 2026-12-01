@@ -38,18 +38,34 @@ export class BoardController {
     return { row, col };
   }
 
+  applyWallDraw(row, col) {
+    if (this.model.setWall(row, col, true)) {
+      this.renderer.syncCell(row, col);
+    }
+  }
+
   handlePointerDown(event) {
     if (event.button !== 0 || this.appState.isLocked()) return;
     const coord = this.getCoordFromEvent(event);
     if (!coord) return;
 
     event.preventDefault();
+
+    const { row, col } = coord;
+    if (!this.model.isEndpoint(row, col) && !this.model.isWall(row, col)) {
+      this.appState.setMode(INTERACTION_MODE.DRAWING_WALL);
+      this.applyWallDraw(row, col);
+    }
   }
 
   handlePointerMove(event) {
     if (this.appState.mode === INTERACTION_MODE.IDLE || this.appState.isLocked()) return;
     const coord = this.getCoordFromEvent(event);
     if (!coord) return;
+
+    if (this.appState.mode === INTERACTION_MODE.DRAWING_WALL) {
+      this.applyWallDraw(coord.row, coord.col);
+    }
   }
 
   handlePointerUp() {
