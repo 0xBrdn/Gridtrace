@@ -1,0 +1,60 @@
+import { INTERACTION_MODE } from "../state/appState.js";
+
+export class BoardController {
+  constructor({ gridEl, model, renderer, appState }) {
+    this.gridEl = gridEl;
+    this.model = model;
+    this.renderer = renderer;
+    this.appState = appState;
+
+    this.handlePointerDown = this.handlePointerDown.bind(this);
+    this.handlePointerMove = this.handlePointerMove.bind(this);
+    this.handlePointerUp = this.handlePointerUp.bind(this);
+  }
+
+  attach() {
+    this.gridEl.addEventListener("pointerdown", this.handlePointerDown);
+    window.addEventListener("pointermove", this.handlePointerMove);
+    window.addEventListener("pointerup", this.handlePointerUp);
+    window.addEventListener("pointercancel", this.handlePointerUp);
+  }
+
+  detach() {
+    this.gridEl.removeEventListener("pointerdown", this.handlePointerDown);
+    window.removeEventListener("pointermove", this.handlePointerMove);
+    window.removeEventListener("pointerup", this.handlePointerUp);
+    window.removeEventListener("pointercancel", this.handlePointerUp);
+  }
+
+  getCoordFromEvent(event) {
+    const target = document.elementFromPoint(event.clientX, event.clientY);
+    const cell = target?.closest?.(".cell");
+    if (!cell || !this.gridEl.contains(cell)) return null;
+
+    const row = Number(cell.dataset.row);
+    const col = Number(cell.dataset.col);
+    if (Number.isNaN(row) || Number.isNaN(col)) return null;
+
+    return { row, col };
+  }
+
+  handlePointerDown(event) {
+    if (event.button !== 0 || this.appState.isLocked()) return;
+    const coord = this.getCoordFromEvent(event);
+    if (!coord) return;
+
+    event.preventDefault();
+  }
+
+  handlePointerMove(event) {
+    if (this.appState.mode === INTERACTION_MODE.IDLE || this.appState.isLocked()) return;
+    const coord = this.getCoordFromEvent(event);
+    if (!coord) return;
+  }
+
+  handlePointerUp() {
+    if (this.appState.mode !== INTERACTION_MODE.IDLE && !this.appState.isLocked()) {
+      this.appState.setMode(INTERACTION_MODE.IDLE);
+    }
+  }
+}
