@@ -15,6 +15,8 @@ function bootstrap() {
   const mazeSelect = document.getElementById("maze-select");
   const speedSelect = document.getElementById("speed-select");
   const visualizeBtn = document.getElementById("visualize-btn");
+  const clearPathBtn = document.getElementById("clear-path-btn");
+  const resetBoardBtn = document.getElementById("reset-board-btn");
   const visitedEl = document.getElementById("stat-visited");
   const pathEl = document.getElementById("stat-path");
   const timeEl = document.getElementById("stat-time");
@@ -26,6 +28,8 @@ function bootstrap() {
     !mazeSelect ||
     !speedSelect ||
     !visualizeBtn ||
+    !clearPathBtn ||
+    !resetBoardBtn ||
     !visitedEl ||
     !pathEl ||
     !timeEl
@@ -47,6 +51,15 @@ function bootstrap() {
     visualizeBtn.disabled = locked;
     algorithmSelect.disabled = locked;
     mazeSelect.disabled = locked;
+  }
+
+  function clearSearchState() {
+    appState.nextRunId();
+    renderer.clearSearchClasses();
+    telemetry.reset();
+    appState.hasSearchResults = false;
+    appState.setMode(INTERACTION_MODE.IDLE);
+    setControlsLocked(false);
   }
 
   const boardController = new BoardController({
@@ -77,6 +90,17 @@ function bootstrap() {
     applyMazePreset(mazeSelect.value, model);
     appState.hasSearchResults = false;
     telemetry.reset();
+    renderer.syncAll();
+  });
+
+  clearPathBtn.addEventListener("click", () => {
+    clearSearchState();
+  });
+
+  resetBoardBtn.addEventListener("click", () => {
+    clearSearchState();
+    mazeSelect.value = "";
+    model.reset();
     renderer.syncAll();
   });
 
