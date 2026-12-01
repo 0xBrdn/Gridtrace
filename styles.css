@@ -91,6 +91,11 @@ select {
   background-position: right 0.625rem center;
 }
 
+select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 select:focus {
   outline: 2px solid var(--accent-primary);
   outline-offset: 1px;
@@ -181,6 +186,57 @@ select:focus {
 
 .status-badge[data-state="unreachable"] {
   color: var(--node-target);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 0.5rem 1.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4375rem;
+}
+
+.legend-swatch {
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 0.1875rem;
+  border: 1px solid var(--border-strong);
+}
+
+.swatch-start {
+  background-color: var(--node-start);
+  border-color: var(--node-start);
+}
+
+.swatch-target {
+  background-color: var(--node-target);
+  border-color: var(--node-target);
+}
+
+.swatch-wall {
+  background-color: var(--node-wall);
+  border-color: var(--node-wall);
+}
+
+.swatch-visited {
+  background-color: rgba(6, 182, 212, 0.32);
+  border-color: rgba(6, 182, 212, 0.45);
+}
+
+.swatch-path {
+  background-color: var(--node-path);
+  border-color: var(--node-path);
 }
 
 .board-wrapper {

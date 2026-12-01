@@ -41,9 +41,15 @@
         </label>
 
         <div class="button-group">
-          <button id="visualize-btn" class="btn btn-primary" type="button">Visualize</button>
-          <button id="clear-path-btn" class="btn" type="button">Clear Path</button>
-          <button id="reset-board-btn" class="btn" type="button">Reset Board</button>
+          <button id="visualize-btn" class="btn btn-primary" type="button" title="Shortcut: Space">
+            Visualize
+          </button>
+          <button id="clear-path-btn" class="btn" type="button" title="Shortcut: C">
+            Clear Path
+          </button>
+          <button id="reset-board-btn" class="btn" type="button" title="Shortcut: R">
+            Reset Board
+          </button>
         </div>
       </nav>
     </header>
@@ -64,6 +70,29 @@
       <div class="stat">
         <span class="stat-label">Status</span>
         <span id="stat-status" class="stat-value status-badge" data-state="ready">Ready</span>
+      </div>
+    </section>
+
+    <section class="legend" aria-label="Grid legend">
+      <div class="legend-item">
+        <span class="legend-swatch swatch-start" aria-hidden="true"></span>
+        <span>Start Node</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-swatch swatch-target" aria-hidden="true"></span>
+        <span>Target Node</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-swatch swatch-wall" aria-hidden="true"></span>
+        <span>Wall</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-swatch swatch-visited" aria-hidden="true"></span>
+        <span>Visited</span>
+      </div>
+      <div class="legend-item">
+        <span class="legend-swatch swatch-path" aria-hidden="true"></span>
+        <span>Shortest Path</span>
       </div>
     </section>
 

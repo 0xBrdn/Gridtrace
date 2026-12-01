@@ -65,6 +65,43 @@ function bootstrap() {
     setControlsLocked(false);
   }
 
+  async function triggerVisualization() {
+    if (appState.isLocked()) return;
+
+    gridContainer.classList.remove("grid-unreachable");
+    renderer.clearSearchClasses();
+    telemetry.reset();
+    telemetry.setStatus("running");
+
+    const runId = appState.nextRunId();
+    appState.setMode(INTERACTION_MODE.RUNNING);
+    setControlsLocked(true);
+
+    const result = executeAlgorithm(algorithmSelect.value, model.snapshot());
+    telemetry.setComputeTime(result.durationMs);
+
+    const completed = await animator.play(result, runId);
+
+    if (completed) {
+      const pathFound = result.shortestPath.length > 0;
+      telemetry.setStatus(pathFound ? "found" : "unreachable");
+      if (!pathFound) {
+        gridContainer.classList.add("grid-unreachable");
+      }
+
+      appState.hasSearchResults = true;
+      appState.setMode(INTERACTION_MODE.IDLE);
+      setControlsLocked(false);
+    }
+  }
+
+  function resetBoard() {
+    clearSearchState();
+    mazeSelect.value = "";
+    model.reset();
+    renderer.syncAll();
+  }
+
   const boardController = new BoardController({
     gridEl: gridContainer,
     model,
@@ -98,44 +135,22 @@ function bootstrap() {
     renderer.syncAll();
   });
 
-  clearPathBtn.addEventListener("click", () => {
-    clearSearchState();
-  });
+  clearPathBtn.addEventListener("click", clearSearchState);
+  resetBoardBtn.addEventListener("click", resetBoard);
+  visualizeBtn.addEventListener("click", triggerVisualization);
 
-  resetBoardBtn.addEventListener("click", () => {
-    clearSearchState();
-    mazeSelect.value = "";
-    model.reset();
-    renderer.syncAll();
-  });
+  window.addEventListener("keydown", (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const tag = event.target?.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
 
-  visualizeBtn.addEventListener("click", async () => {
-    if (appState.isLocked()) return;
-
-    gridContainer.classList.remove("grid-unreachable");
-    renderer.clearSearchClasses();
-    telemetry.reset();
-    telemetry.setStatus("running");
-
-    const runId = appState.nextRunId();
-    appState.setMode(INTERACTION_MODE.RUNNING);
-    setControlsLocked(true);
-
-    const result = executeAlgorithm(algorithmSelect.value, model.snapshot());
-    telemetry.setComputeTime(result.durationMs);
-
-    const completed = await animator.play(result, runId);
-
-    if (completed) {
-      const pathFound = result.shortestPath.length > 0;
-      telemetry.setStatus(pathFound ? "found" : "unreachable");
-      if (!pathFound) {
-        gridContainer.classList.add("grid-unreachable");
-      }
-
-      appState.hasSearchResults = true;
-      appState.setMode(INTERACTION_MODE.IDLE);
-      setControlsLocked(false);
+    if (event.code === "Space") {
+      event.preventDefault();
+      triggerVisualization();
+    } else if (event.key === "c" || event.key === "C") {
+      clearSearchState();
+    } else if (event.key === "r" || event.key === "R") {
+      resetBoard();
     }
   });
 
