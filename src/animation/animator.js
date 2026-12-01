@@ -11,10 +11,11 @@ function wait(ms) {
 }
 
 export class SearchAnimator {
-  constructor({ model, renderer, appState }) {
+  constructor({ model, renderer, appState, telemetry }) {
     this.model = model;
     this.renderer = renderer;
     this.appState = appState;
+    this.telemetry = telemetry;
     this.speed = "normal";
   }
 
@@ -42,24 +43,39 @@ export class SearchAnimator {
         }
       }
 
+      if (this.telemetry) {
+        this.telemetry.setVisitedCount(end);
+      }
+
       await wait(profile.visitedDelayMs);
     }
 
     if (this.appState.runId !== runId) return false;
 
+    const totalEdges = shortestPath.length > 0 ? shortestPath.length - 1 : 0;
+
     for (let i = 0; i < shortestPath.length; i++) {
       if (this.appState.runId !== runId) return false;
 
       const { row, col } = fromIndex(shortestPath[i], cols);
-      if (this.model.isEndpoint(row, col)) continue;
+      if (!this.model.isEndpoint(row, col)) {
+        const cellEl = this.renderer.getCellElement(row, col);
+        if (cellEl) {
+          cellEl.classList.remove("cell-visited");
+          cellEl.classList.add("cell-path");
+        }
+      }
 
-      const cellEl = this.renderer.getCellElement(row, col);
-      if (cellEl) {
-        cellEl.classList.remove("cell-visited");
-        cellEl.classList.add("cell-path");
+      if (this.telemetry && totalEdges > 0) {
+        const currentEdges = Math.min(i, totalEdges);
+        this.telemetry.setPathLength(currentEdges);
       }
 
       await wait(profile.pathDelayMs);
+    }
+
+    if (this.telemetry) {
+      this.telemetry.setPathLength(totalEdges);
     }
 
     return this.appState.runId === runId;

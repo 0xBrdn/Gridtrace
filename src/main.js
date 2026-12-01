@@ -6,6 +6,7 @@ import { BoardController } from "./input/boardController.js";
 import { executeAlgorithm } from "./algorithms/index.js";
 import { SearchAnimator } from "./animation/animator.js";
 import { applyMazePreset } from "./mazes/index.js";
+import { TelemetryController } from "./ui/telemetry.js";
 
 function bootstrap() {
   const wrapper = document.querySelector(".board-wrapper");
@@ -14,13 +15,20 @@ function bootstrap() {
   const mazeSelect = document.getElementById("maze-select");
   const speedSelect = document.getElementById("speed-select");
   const visualizeBtn = document.getElementById("visualize-btn");
+  const visitedEl = document.getElementById("stat-visited");
+  const pathEl = document.getElementById("stat-path");
+  const timeEl = document.getElementById("stat-time");
+
   if (
     !wrapper ||
     !gridContainer ||
     !algorithmSelect ||
     !mazeSelect ||
     !speedSelect ||
-    !visualizeBtn
+    !visualizeBtn ||
+    !visitedEl ||
+    !pathEl ||
+    !timeEl
   ) {
     return;
   }
@@ -28,7 +36,8 @@ function bootstrap() {
   const appState = new AppState();
   const model = new GridModel();
   const renderer = new GridRenderer(gridContainer, model);
-  const animator = new SearchAnimator({ model, renderer, appState });
+  const telemetry = new TelemetryController({ visitedEl, pathEl, timeEl });
+  const animator = new SearchAnimator({ model, renderer, appState, telemetry });
 
   animator.setSpeed(speedSelect.value);
   updateResponsiveCellSize(wrapper, gridContainer, model.rows, model.cols);
@@ -51,6 +60,7 @@ function bootstrap() {
       }
       if (appState.hasSearchResults) {
         renderer.clearSearchClasses();
+        telemetry.reset();
         appState.hasSearchResults = false;
       }
     },
@@ -66,6 +76,7 @@ function bootstrap() {
 
     applyMazePreset(mazeSelect.value, model);
     appState.hasSearchResults = false;
+    telemetry.reset();
     renderer.syncAll();
   });
 
@@ -73,11 +84,15 @@ function bootstrap() {
     if (appState.isLocked()) return;
 
     renderer.clearSearchClasses();
+    telemetry.reset();
+
     const runId = appState.nextRunId();
     appState.setMode(INTERACTION_MODE.RUNNING);
     setControlsLocked(true);
 
     const result = executeAlgorithm(algorithmSelect.value, model.snapshot());
+    telemetry.setComputeTime(result.durationMs);
+
     const completed = await animator.play(result, runId);
 
     if (completed) {
