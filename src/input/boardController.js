@@ -44,6 +44,12 @@ export class BoardController {
     }
   }
 
+  applyWallErase(row, col) {
+    if (this.model.setWall(row, col, false)) {
+      this.renderer.syncCell(row, col);
+    }
+  }
+
   handlePointerDown(event) {
     if (event.button !== 0 || this.appState.isLocked()) return;
     const coord = this.getCoordFromEvent(event);
@@ -52,7 +58,12 @@ export class BoardController {
     event.preventDefault();
 
     const { row, col } = coord;
-    if (!this.model.isEndpoint(row, col) && !this.model.isWall(row, col)) {
+    if (this.model.isEndpoint(row, col)) return;
+
+    if (this.model.isWall(row, col)) {
+      this.appState.setMode(INTERACTION_MODE.ERASING_WALL);
+      this.applyWallErase(row, col);
+    } else {
       this.appState.setMode(INTERACTION_MODE.DRAWING_WALL);
       this.applyWallDraw(row, col);
     }
@@ -65,6 +76,8 @@ export class BoardController {
 
     if (this.appState.mode === INTERACTION_MODE.DRAWING_WALL) {
       this.applyWallDraw(coord.row, coord.col);
+    } else if (this.appState.mode === INTERACTION_MODE.ERASING_WALL) {
+      this.applyWallErase(coord.row, coord.col);
     }
   }
 
