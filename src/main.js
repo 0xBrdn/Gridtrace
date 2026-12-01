@@ -12,16 +12,33 @@ function bootstrap() {
   const gridContainer = document.getElementById("grid");
   const algorithmSelect = document.getElementById("algorithm-select");
   const mazeSelect = document.getElementById("maze-select");
+  const speedSelect = document.getElementById("speed-select");
   const visualizeBtn = document.getElementById("visualize-btn");
-  if (!wrapper || !gridContainer || !algorithmSelect || !mazeSelect || !visualizeBtn) return;
+  if (
+    !wrapper ||
+    !gridContainer ||
+    !algorithmSelect ||
+    !mazeSelect ||
+    !speedSelect ||
+    !visualizeBtn
+  ) {
+    return;
+  }
 
   const appState = new AppState();
   const model = new GridModel();
   const renderer = new GridRenderer(gridContainer, model);
   const animator = new SearchAnimator({ model, renderer, appState });
 
+  animator.setSpeed(speedSelect.value);
   updateResponsiveCellSize(wrapper, gridContainer, model.rows, model.cols);
   renderer.mount();
+
+  function setControlsLocked(locked) {
+    visualizeBtn.disabled = locked;
+    algorithmSelect.disabled = locked;
+    mazeSelect.disabled = locked;
+  }
 
   const boardController = new BoardController({
     gridEl: gridContainer,
@@ -40,6 +57,10 @@ function bootstrap() {
   });
   boardController.attach();
 
+  speedSelect.addEventListener("change", () => {
+    animator.setSpeed(speedSelect.value);
+  });
+
   mazeSelect.addEventListener("change", () => {
     if (appState.isLocked()) return;
 
@@ -54,7 +75,7 @@ function bootstrap() {
     renderer.clearSearchClasses();
     const runId = appState.nextRunId();
     appState.setMode(INTERACTION_MODE.RUNNING);
-    visualizeBtn.disabled = true;
+    setControlsLocked(true);
 
     const result = executeAlgorithm(algorithmSelect.value, model.snapshot());
     const completed = await animator.play(result, runId);
@@ -62,7 +83,7 @@ function bootstrap() {
     if (completed) {
       appState.hasSearchResults = true;
       appState.setMode(INTERACTION_MODE.IDLE);
-      visualizeBtn.disabled = false;
+      setControlsLocked(false);
     }
   });
 
