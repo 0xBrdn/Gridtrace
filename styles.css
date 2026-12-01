@@ -14,6 +14,7 @@
   --node-visited-start: #312e81;
   --node-visited-end: #06b6d4;
   --node-path: #facc15;
+  --cell-size: 24px;
   --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
@@ -180,4 +181,45 @@ select:focus {
   background-color: var(--bg-app);
   user-select: none;
   touch-action: none;
+}
+
+.cell {
+  width: var(--cell-size);
+  height: var(--cell-size);
+  border-right: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  background-color: transparent;
+  transition: background-color 100ms ease;
+}
+
+.cell-start {
+  background-color: var(--node-start);
+  cursor: grab;
+}
+
+.cell-start:active {
+  cursor: grabbing;
+}
+
+.cell-target {
+  background-color: var(--node-target);
+  cursor: grab;
+}
+
+.cell-target:active {
+  cursor: grabbing;
+}
+
+.cell-wall {
+  background-color: var(--node-wall);
+  border-color: var(--node-wall);
+}
+
+.cell-visited {
+  background-color: var(--node-visited-end);
+}
+
+.cell-path {
+  background-color: var(--node-path);
+  border-color: var(--node-path);
 }
