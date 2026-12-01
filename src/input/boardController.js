@@ -42,23 +42,23 @@ export class BoardController {
     return { row, col };
   }
 
-  notifyMutation() {
+  notifyMutation(kind) {
     if (this.onBoardMutated) {
-      this.onBoardMutated();
+      this.onBoardMutated(kind);
     }
   }
 
   applyWallDraw(row, col) {
     if (this.model.setWall(row, col, true)) {
       this.renderer.syncCell(row, col);
-      this.notifyMutation();
+      this.notifyMutation("wall");
     }
   }
 
   applyWallErase(row, col) {
     if (this.model.setWall(row, col, false)) {
       this.renderer.syncCell(row, col);
-      this.notifyMutation();
+      this.notifyMutation("wall");
     }
   }
 
@@ -104,12 +104,12 @@ export class BoardController {
     if (this.appState.mode === INTERACTION_MODE.DRAGGING_START) {
       if (this.model.setStart(row, col)) {
         this.renderer.syncEndpoints();
-        this.notifyMutation();
+        this.notifyMutation("endpoint");
       }
     } else if (this.appState.mode === INTERACTION_MODE.DRAGGING_TARGET) {
       if (this.model.setTarget(row, col)) {
         this.renderer.syncEndpoints();
-        this.notifyMutation();
+        this.notifyMutation("endpoint");
       }
     } else if (this.appState.mode === INTERACTION_MODE.DRAWING_WALL) {
       this.applyWallDraw(row, col);

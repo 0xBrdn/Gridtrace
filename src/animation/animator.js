@@ -25,6 +25,40 @@ export class SearchAnimator {
     }
   }
 
+  renderInstant({ visitedOrder, shortestPath }) {
+    const { cols } = this.model;
+    const pathSet = new Set(shortestPath);
+
+    for (let i = 0; i < visitedOrder.length; i++) {
+      const idx = visitedOrder[i];
+      if (pathSet.has(idx)) continue;
+
+      const { row, col } = fromIndex(idx, cols);
+      if (this.model.isEndpoint(row, col)) continue;
+
+      const cellEl = this.renderer.getCellElement(row, col);
+      if (cellEl) {
+        cellEl.classList.add("cell-visited", "cell-instant");
+      }
+    }
+
+    for (let i = 0; i < shortestPath.length; i++) {
+      const { row, col } = fromIndex(shortestPath[i], cols);
+      if (this.model.isEndpoint(row, col)) continue;
+
+      const cellEl = this.renderer.getCellElement(row, col);
+      if (cellEl) {
+        cellEl.classList.add("cell-path", "cell-instant");
+      }
+    }
+
+    if (this.telemetry) {
+      const totalEdges = shortestPath.length > 0 ? shortestPath.length - 1 : 0;
+      this.telemetry.setVisitedCount(visitedOrder.length);
+      this.telemetry.setPathLength(totalEdges);
+    }
+  }
+
   async play({ visitedOrder, shortestPath }, runId) {
     const profile = SPEED_PROFILES[this.speed] || SPEED_PROFILES.normal;
     const { cols } = this.model;

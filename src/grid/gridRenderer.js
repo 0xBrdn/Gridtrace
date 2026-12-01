@@ -1,22 +1,21 @@
-import { toIndex } from "./constants.js";
+import { CELL_WALL, toIndex } from "./constants.js";
 
 export class GridRenderer {
-  constructor(container, model) {
-    this.container = container;
+  constructor(containerEl, model) {
+    this.containerEl = containerEl;
     this.model = model;
     this.cellElements = [];
-    this.startEl = null;
-    this.targetEl = null;
   }
 
   mount() {
     const { rows, cols } = this.model;
-    this.container.innerHTML = "";
-    this.container.style.gridTemplateColumns = `repeat(${cols}, var(--cell-size))`;
-    this.container.style.gridTemplateRows = `repeat(${rows}, var(--cell-size))`;
+    this.containerEl.innerHTML = "";
+    this.containerEl.style.gridTemplateColumns = `repeat(${cols}, var(--cell-size))`;
+    this.containerEl.style.gridTemplateRows = `repeat(${rows}, var(--cell-size))`;
 
+    const total = rows * cols;
+    this.cellElements = new Array(total);
     const fragment = document.createDocumentFragment();
-    this.cellElements = new Array(rows * cols);
 
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
@@ -32,75 +31,62 @@ export class GridRenderer {
       }
     }
 
-    this.container.appendChild(fragment);
+    this.containerEl.appendChild(fragment);
     this.syncAll();
   }
 
   getCellElement(row, col) {
-    return this.cellElements[toIndex(row, col, this.model.cols)] ?? null;
-  }
-
-  syncEndpoints() {
-    if (this.startEl) {
-      this.startEl.classList.remove("cell-start");
-    }
-    if (this.targetEl) {
-      this.targetEl.classList.remove("cell-target");
-    }
-
-    const nextStart = this.getCellElement(this.model.start.row, this.model.start.col);
-    const nextTarget = this.getCellElement(this.model.target.row, this.model.target.col);
-
-    if (nextStart) {
-      nextStart.classList.remove("cell-wall", "cell-visited", "cell-path");
-      nextStart.classList.add("cell-start");
-      this.startEl = nextStart;
-    }
-
-    if (nextTarget) {
-      nextTarget.classList.remove("cell-wall", "cell-visited", "cell-path");
-      nextTarget.classList.add("cell-target");
-      this.targetEl = nextTarget;
-    }
+    return this.cellElements[toIndex(row, col, this.model.cols)] || null;
   }
 
   syncCell(row, col) {
-    const el = this.getCellElement(row, col);
-    if (!el) return;
+    const cell = this.getCellElement(row, col);
+    if (!cell) return;
 
-    if (this.model.isStart(row, col)) {
-      this.syncEndpoints();
-      return;
-    }
+    const isStart = this.model.isStart(row, col);
+    const isTarget = this.model.isTarget(row, col);
+    const isWall = !isStart && !isTarget && this.model.isWall(row, col);
 
-    if (this.model.isTarget(row, col)) {
-      this.syncEndpoints();
-      return;
-    }
+    cell.classList.toggle("cell-start", isStart);
+    cell.classList.toggle("cell-target", isTarget);
+    cell.classList.toggle("cell-wall", isWall);
 
-    el.classList.toggle("cell-wall", this.model.isWall(row, col));
-    if (this.model.isWall(row, col)) {
-      el.classList.remove("cell-visited", "cell-path");
+    if (isStart || isTarget || isWall) {
+      cell.classList.remove("cell-visited", "cell-path", "cell-instant");
     }
   }
 
-  syncAll() {
-    const { rows, cols } = this.model;
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const el = this.getCellElement(r, c);
-        el.className = "cell";
-        if (this.model.isWall(r, c)) {
-          el.classList.add("cell-wall");
-        }
-      }
+  syncEndpoints() {
+    for (let i = 0; i < this.cellElements.length; i++) {
+      this.cellElements[i].classList.remove("cell-start", "cell-target");
     }
-    this.syncEndpoints();
+    this.syncCell(this.model.start.row, this.model.start.col);
+    this.syncCell(this.model.target.row, this.model.target.col);
   }
 
   clearSearchClasses() {
     for (let i = 0; i < this.cellElements.length; i++) {
-      this.cellElements[i].classList.remove("cell-visited", "cell-path");
+      this.cellElements[i].classList.remove("cell-visited", "cell-path", "cell-instant");
+    }
+  }
+
+  syncAll() {
+    const { rows, cols, cells } = this.model;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const idx = toIndex(r, c, cols);
+        const cell = this.cellElements[idx];
+        if (!cell) continue;
+
+        const isStart = this.model.isStart(r, c);
+        const isTarget = this.model.isTarget(r, c);
+        const isWall = !isStart && !isTarget && cells[idx] === CELL_WALL;
+
+        cell.className = "cell";
+        if (isStart) cell.classList.add("cell-start");
+        else if (isTarget) cell.classList.add("cell-target");
+        else if (isWall) cell.classList.add("cell-wall");
+      }
     }
   }
 }

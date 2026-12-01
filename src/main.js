@@ -65,6 +65,17 @@ function bootstrap() {
     setControlsLocked(false);
   }
 
+  function runInstantSearch() {
+    renderer.clearSearchClasses();
+    const result = executeAlgorithm(algorithmSelect.value, model.snapshot());
+    telemetry.setComputeTime(result.durationMs);
+    animator.renderInstant(result);
+
+    const pathFound = result.shortestPath.length > 0;
+    telemetry.setStatus(pathFound ? "found" : "unreachable");
+    gridContainer.classList.toggle("grid-unreachable", !pathFound);
+  }
+
   async function triggerVisualization() {
     if (appState.isLocked()) return;
 
@@ -107,11 +118,16 @@ function bootstrap() {
     model,
     renderer,
     appState,
-    onBoardMutated: () => {
-      if (mazeSelect.value !== "") {
+    onBoardMutated: (kind) => {
+      if (kind === "wall" && mazeSelect.value !== "") {
         mazeSelect.value = "";
       }
-      if (appState.hasSearchResults) {
+
+      if (!appState.hasSearchResults) return;
+
+      if (kind === "endpoint") {
+        runInstantSearch();
+      } else {
         gridContainer.classList.remove("grid-unreachable");
         renderer.clearSearchClasses();
         telemetry.reset();
