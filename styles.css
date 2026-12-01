@@ -12,6 +12,7 @@
   --node-target: #f43f5e;
   --node-wall: #475569;
   --node-visited-start: #312e81;
+  --node-visited-mid: #1d4ed8;
   --node-visited-end: #06b6d4;
   --node-path: #facc15;
   --cell-size: 24px;
@@ -195,6 +196,7 @@ select:focus {
 .cell-start {
   background-color: var(--node-start);
   cursor: grab;
+  z-index: 2;
 }
 
 .cell-start:active {
@@ -204,6 +206,7 @@ select:focus {
 .cell-target {
   background-color: var(--node-target);
   cursor: grab;
+  z-index: 2;
 }
 
 .cell-target:active {
@@ -217,12 +220,15 @@ select:focus {
 }
 
 .cell-visited {
-  background-color: var(--node-visited-end);
+  background-color: rgba(6, 182, 212, 0.32);
+  border-color: rgba(6, 182, 212, 0.18);
+  animation: visited-wave 480ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .cell-path {
   background-color: var(--node-path);
   border-color: var(--node-path);
+  animation: path-pulse 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes wall-pop {
@@ -235,6 +241,40 @@ select:focus {
   }
   100% {
     transform: scale(1);
+    border-radius: 0;
+  }
+}
+
+@keyframes visited-wave {
+  0% {
+    transform: scale(0.35);
+    background-color: var(--node-visited-start);
+    border-radius: 50%;
+  }
+  55% {
+    transform: scale(1.06);
+    background-color: var(--node-visited-mid);
+    border-radius: 20%;
+  }
+  100% {
+    transform: scale(1);
+    background-color: rgba(6, 182, 212, 0.32);
+    border-radius: 0;
+  }
+}
+
+@keyframes path-pulse {
+  0% {
+    transform: scale(0.5);
+    background-color: #fef08a;
+    border-radius: 30%;
+  }
+  65% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+    background-color: var(--node-path);
     border-radius: 0;
   }
 }
