@@ -58,12 +58,14 @@ export class MinHeap {
       const leftIdx = (index << 1) + 1;
       const rightIdx = leftIdx + 1;
       let smallestIdx = index;
+      let smallestPriority = priority;
 
-      if (leftIdx < length && this.priorities[leftIdx] < this.priorities[smallestIdx]) {
+      if (leftIdx < length && this.priorities[leftIdx] < smallestPriority) {
         smallestIdx = leftIdx;
+        smallestPriority = this.priorities[leftIdx];
       }
 
-      if (rightIdx < length && this.priorities[rightIdx] < this.priorities[smallestIdx]) {
+      if (rightIdx < length && this.priorities[rightIdx] < smallestPriority) {
         smallestIdx = rightIdx;
       }
 
