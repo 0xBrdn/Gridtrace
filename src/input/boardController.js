@@ -1,15 +1,17 @@
 import { INTERACTION_MODE } from "../state/appState.js";
 
 export class BoardController {
-  constructor({ gridEl, model, renderer, appState }) {
+  constructor({ gridEl, model, renderer, appState, onBoardMutated }) {
     this.gridEl = gridEl;
     this.model = model;
     this.renderer = renderer;
     this.appState = appState;
+    this.onBoardMutated = onBoardMutated;
 
     this.handlePointerDown = this.handlePointerDown.bind(this);
     this.handlePointerMove = this.handlePointerMove.bind(this);
     this.handlePointerUp = this.handlePointerUp.bind(this);
+    this.handleWindowBlur = this.handleWindowBlur.bind(this);
   }
 
   attach() {
@@ -17,6 +19,7 @@ export class BoardController {
     window.addEventListener("pointermove", this.handlePointerMove);
     window.addEventListener("pointerup", this.handlePointerUp);
     window.addEventListener("pointercancel", this.handlePointerUp);
+    window.addEventListener("blur", this.handleWindowBlur);
   }
 
   detach() {
@@ -24,6 +27,7 @@ export class BoardController {
     window.removeEventListener("pointermove", this.handlePointerMove);
     window.removeEventListener("pointerup", this.handlePointerUp);
     window.removeEventListener("pointercancel", this.handlePointerUp);
+    window.removeEventListener("blur", this.handleWindowBlur);
   }
 
   getCoordFromEvent(event) {
@@ -38,15 +42,23 @@ export class BoardController {
     return { row, col };
   }
 
+  notifyMutation() {
+    if (this.onBoardMutated) {
+      this.onBoardMutated();
+    }
+  }
+
   applyWallDraw(row, col) {
     if (this.model.setWall(row, col, true)) {
       this.renderer.syncCell(row, col);
+      this.notifyMutation();
     }
   }
 
   applyWallErase(row, col) {
     if (this.model.setWall(row, col, false)) {
       this.renderer.syncCell(row, col);
+      this.notifyMutation();
     }
   }
 
@@ -79,6 +91,12 @@ export class BoardController {
 
   handlePointerMove(event) {
     if (this.appState.mode === INTERACTION_MODE.IDLE || this.appState.isLocked()) return;
+
+    if ((event.buttons & 1) === 0) {
+      this.handlePointerUp();
+      return;
+    }
+
     const coord = this.getCoordFromEvent(event);
     if (!coord) return;
 
@@ -86,10 +104,12 @@ export class BoardController {
     if (this.appState.mode === INTERACTION_MODE.DRAGGING_START) {
       if (this.model.setStart(row, col)) {
         this.renderer.syncEndpoints();
+        this.notifyMutation();
       }
     } else if (this.appState.mode === INTERACTION_MODE.DRAGGING_TARGET) {
       if (this.model.setTarget(row, col)) {
         this.renderer.syncEndpoints();
+        this.notifyMutation();
       }
     } else if (this.appState.mode === INTERACTION_MODE.DRAWING_WALL) {
       this.applyWallDraw(row, col);
@@ -102,5 +122,9 @@ export class BoardController {
     if (this.appState.mode !== INTERACTION_MODE.IDLE && !this.appState.isLocked()) {
       this.appState.setMode(INTERACTION_MODE.IDLE);
     }
+  }
+
+  handleWindowBlur() {
+    this.handlePointerUp();
   }
 }
