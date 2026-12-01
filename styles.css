@@ -213,6 +213,7 @@ select:focus {
 .cell-wall {
   background-color: var(--node-wall);
   border-color: var(--node-wall);
+  animation: wall-pop 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .cell-visited {
@@ -222,4 +223,18 @@ select:focus {
 .cell-path {
   background-color: var(--node-path);
   border-color: var(--node-path);
+}
+
+@keyframes wall-pop {
+  0% {
+    transform: scale(0.45);
+    border-radius: 4px;
+  }
+  70% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+    border-radius: 0;
+  }
 }
