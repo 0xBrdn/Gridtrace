@@ -53,6 +53,18 @@ body {
   border-bottom: 1px solid var(--border-strong);
 }
 
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.brand-logo {
+  display: block;
+  width: 32px;
+  height: 32px;
+}
+
 .brand h1 {
   font-size: 1.25rem;
   font-weight: 700;
