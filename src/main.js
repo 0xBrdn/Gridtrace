@@ -5,13 +5,15 @@ import { AppState, INTERACTION_MODE } from "./state/appState.js";
 import { BoardController } from "./input/boardController.js";
 import { executeAlgorithm } from "./algorithms/index.js";
 import { SearchAnimator } from "./animation/animator.js";
+import { applyMazePreset } from "./mazes/index.js";
 
 function bootstrap() {
   const wrapper = document.querySelector(".board-wrapper");
   const gridContainer = document.getElementById("grid");
   const algorithmSelect = document.getElementById("algorithm-select");
+  const mazeSelect = document.getElementById("maze-select");
   const visualizeBtn = document.getElementById("visualize-btn");
-  if (!wrapper || !gridContainer || !algorithmSelect || !visualizeBtn) return;
+  if (!wrapper || !gridContainer || !algorithmSelect || !mazeSelect || !visualizeBtn) return;
 
   const appState = new AppState();
   const model = new GridModel();
@@ -27,6 +29,9 @@ function bootstrap() {
     renderer,
     appState,
     onBoardMutated: () => {
+      if (mazeSelect.value !== "") {
+        mazeSelect.value = "";
+      }
       if (appState.hasSearchResults) {
         renderer.clearSearchClasses();
         appState.hasSearchResults = false;
@@ -34,6 +39,14 @@ function bootstrap() {
     },
   });
   boardController.attach();
+
+  mazeSelect.addEventListener("change", () => {
+    if (appState.isLocked()) return;
+
+    applyMazePreset(mazeSelect.value, model);
+    appState.hasSearchResults = false;
+    renderer.syncAll();
+  });
 
   visualizeBtn.addEventListener("click", async () => {
     if (appState.isLocked()) return;
