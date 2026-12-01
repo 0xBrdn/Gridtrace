@@ -137,6 +137,7 @@ select:focus {
 
 .telemetry {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 2.5rem;
@@ -166,6 +167,22 @@ select:focus {
   color: var(--text-primary);
 }
 
+.status-badge[data-state="ready"] {
+  color: var(--text-muted);
+}
+
+.status-badge[data-state="running"] {
+  color: var(--accent-primary);
+}
+
+.status-badge[data-state="found"] {
+  color: var(--node-start);
+}
+
+.status-badge[data-state="unreachable"] {
+  color: var(--node-target);
+}
+
 .board-wrapper {
   flex: 1;
   display: flex;
@@ -182,6 +199,12 @@ select:focus {
   background-color: var(--bg-app);
   user-select: none;
   touch-action: none;
+  transition: box-shadow 220ms ease;
+}
+
+.grid.grid-unreachable {
+  box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.55);
+  animation: board-shake 320ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
 }
 
 .cell {
@@ -229,6 +252,25 @@ select:focus {
   background-color: var(--node-path);
   border-color: var(--node-path);
   animation: path-pulse 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes board-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-5px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
 }
 
 @keyframes wall-pop {

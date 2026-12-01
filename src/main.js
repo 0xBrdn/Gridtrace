@@ -20,6 +20,7 @@ function bootstrap() {
   const visitedEl = document.getElementById("stat-visited");
   const pathEl = document.getElementById("stat-path");
   const timeEl = document.getElementById("stat-time");
+  const statusEl = document.getElementById("stat-status");
 
   if (
     !wrapper ||
@@ -32,7 +33,8 @@ function bootstrap() {
     !resetBoardBtn ||
     !visitedEl ||
     !pathEl ||
-    !timeEl
+    !timeEl ||
+    !statusEl
   ) {
     return;
   }
@@ -40,7 +42,7 @@ function bootstrap() {
   const appState = new AppState();
   const model = new GridModel();
   const renderer = new GridRenderer(gridContainer, model);
-  const telemetry = new TelemetryController({ visitedEl, pathEl, timeEl });
+  const telemetry = new TelemetryController({ visitedEl, pathEl, timeEl, statusEl });
   const animator = new SearchAnimator({ model, renderer, appState, telemetry });
 
   animator.setSpeed(speedSelect.value);
@@ -55,6 +57,7 @@ function bootstrap() {
 
   function clearSearchState() {
     appState.nextRunId();
+    gridContainer.classList.remove("grid-unreachable");
     renderer.clearSearchClasses();
     telemetry.reset();
     appState.hasSearchResults = false;
@@ -72,6 +75,7 @@ function bootstrap() {
         mazeSelect.value = "";
       }
       if (appState.hasSearchResults) {
+        gridContainer.classList.remove("grid-unreachable");
         renderer.clearSearchClasses();
         telemetry.reset();
         appState.hasSearchResults = false;
@@ -88,6 +92,7 @@ function bootstrap() {
     if (appState.isLocked()) return;
 
     applyMazePreset(mazeSelect.value, model);
+    gridContainer.classList.remove("grid-unreachable");
     appState.hasSearchResults = false;
     telemetry.reset();
     renderer.syncAll();
@@ -107,8 +112,10 @@ function bootstrap() {
   visualizeBtn.addEventListener("click", async () => {
     if (appState.isLocked()) return;
 
+    gridContainer.classList.remove("grid-unreachable");
     renderer.clearSearchClasses();
     telemetry.reset();
+    telemetry.setStatus("running");
 
     const runId = appState.nextRunId();
     appState.setMode(INTERACTION_MODE.RUNNING);
@@ -120,6 +127,12 @@ function bootstrap() {
     const completed = await animator.play(result, runId);
 
     if (completed) {
+      const pathFound = result.shortestPath.length > 0;
+      telemetry.setStatus(pathFound ? "found" : "unreachable");
+      if (!pathFound) {
+        gridContainer.classList.add("grid-unreachable");
+      }
+
       appState.hasSearchResults = true;
       appState.setMode(INTERACTION_MODE.IDLE);
       setControlsLocked(false);

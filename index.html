@@ -1,72 +1,76 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gridtrace — Pathfinding Visualizer</title>
-  <link rel="stylesheet" href="styles.css" />
-</head>
-<body>
-  <header class="topbar">
-    <div class="brand">
-      <h1>Gridtrace</h1>
-    </div>
-
-    <nav class="controls" aria-label="Visualizer controls">
-      <label class="control-group">
-        <span>Algorithm</span>
-        <select id="algorithm-select">
-          <option value="bfs">Breadth-First Search</option>
-          <option value="dijkstra">Dijkstra's Algorithm</option>
-          <option value="astar">A* Search</option>
-        </select>
-      </label>
-
-      <label class="control-group">
-        <span>Maze</span>
-        <select id="maze-select">
-          <option value="">None</option>
-          <option value="random">Random Scatter (25%)</option>
-          <option value="recursive">Recursive Division</option>
-        </select>
-      </label>
-
-      <label class="control-group">
-        <span>Speed</span>
-        <select id="speed-select">
-          <option value="fast">Fast</option>
-          <option value="normal" selected>Normal</option>
-          <option value="slow">Slow</option>
-        </select>
-      </label>
-
-      <div class="button-group">
-        <button id="visualize-btn" class="btn btn-primary" type="button">Visualize</button>
-        <button id="clear-path-btn" class="btn" type="button">Clear Path</button>
-        <button id="reset-btn" class="btn" type="button">Reset Board</button>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gridtrace — Shortest Path Visualizer</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <h1>Gridtrace</h1>
       </div>
-    </nav>
-  </header>
 
-  <section class="telemetry" aria-label="Algorithm metrics">
-    <div class="stat">
-      <span class="stat-label">Visited</span>
-      <span id="stat-visited" class="stat-value">0</span>
-    </div>
-    <div class="stat">
-      <span class="stat-label">Path Length</span>
-      <span id="stat-path" class="stat-value">0</span>
-    </div>
-    <div class="stat">
-      <span class="stat-label">Compute Time</span>
-      <span id="stat-time" class="stat-value">0.00 ms</span>
-    </div>
-  </section>
+      <nav class="controls" aria-label="Simulation controls">
+        <label class="control-group">
+          <span>Algorithm</span>
+          <select id="algorithm-select">
+            <option value="bfs">Breadth-First Search</option>
+            <option value="dijkstra">Dijkstra's Algorithm</option>
+            <option value="astar" selected>A* Search</option>
+          </select>
+        </label>
 
-  <main class="board-wrapper">
-    <div id="grid" class="grid" role="grid" aria-label="Pathfinding grid"></div>
-  </main>
+        <label class="control-group">
+          <span>Maze</span>
+          <select id="maze-select">
+            <option value="">None</option>
+            <option value="random">Random Scatter</option>
+            <option value="recursive">Recursive Division</option>
+          </select>
+        </label>
 
-  <script type="module" src="src/main.js"></script>
-</body>
+        <label class="control-group">
+          <span>Speed</span>
+          <select id="speed-select">
+            <option value="fast">Fast</option>
+            <option value="normal" selected>Normal</option>
+            <option value="slow">Slow</option>
+          </select>
+        </label>
+
+        <div class="button-group">
+          <button id="visualize-btn" class="btn btn-primary" type="button">Visualize</button>
+          <button id="clear-path-btn" class="btn" type="button">Clear Path</button>
+          <button id="reset-board-btn" class="btn" type="button">Reset Board</button>
+        </div>
+      </nav>
+    </header>
+
+    <section class="telemetry" aria-label="Algorithm metrics">
+      <div class="stat">
+        <span class="stat-label">Visited Nodes</span>
+        <span id="stat-visited" class="stat-value">0</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Path Length</span>
+        <span id="stat-path" class="stat-value">0</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Compute Time</span>
+        <span id="stat-time" class="stat-value">0.00 ms</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Status</span>
+        <span id="stat-status" class="stat-value status-badge" data-state="ready">Ready</span>
+      </div>
+    </section>
+
+    <main class="board-wrapper">
+      <div id="grid" class="grid" role="grid" aria-label="Pathfinding grid"></div>
+    </main>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
 </html>
